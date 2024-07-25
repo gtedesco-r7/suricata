@@ -3100,6 +3100,51 @@ void SuricataInit(void)
     if (PostConfLoadedSetup(&suricata) != TM_ECODE_OK) {
         exit(EXIT_FAILURE);
     }
+	FILE *f = fopen("sigmatch_table.txt", "w");
+	for (int i = 0; i < DETECT_TBLSIZE; i++) {
+		const SigTableElmt * const sm = &sigmatch_table[i];
+
+		if (sm->name == NULL)
+			continue;
+		if (sm->Setup == NULL)
+			continue;
+
+		fprintf(f, "%s", sm->name);
+		if (sm->alias) {
+			fprintf(f, " %s", sm->alias);
+		}
+		fprintf(f, "\n");
+		if (sm->flags & SIGMATCH_NOOPT)
+			fprintf(f, " NOOPT\n");
+		if (sm->flags & SIGMATCH_IPONLY_COMPAT)
+			fprintf(f, " IPONLY_COMPAT\n");
+		if (sm->flags & SIGMATCH_DEONLY_COMPAT)
+			fprintf(f, " DEONLY_COMPAT\n");
+		if (sm->flags & SIGMATCH_NOT_BUILT)
+			fprintf(f, " NOT_BUILT\n");
+		if (sm->flags & SIGMATCH_OPTIONAL_OPT)
+			fprintf(f, " OPTIONAL_OPT\n");
+		if (sm->flags & SIGMATCH_QUOTES_OPTIONAL)
+			fprintf(f, " QUOTES_OPTIONAL\n");
+		if (sm->flags & SIGMATCH_QUOTES_MANDATORY)
+			fprintf(f, " QUOTES_MANDATORY\n");
+		if (sm->flags & SIGMATCH_HANDLE_NEGATION)
+			fprintf(f, " HANDLE_NEGATION\n");
+		if (sm->flags & SIGMATCH_INFO_CONTENT_MODIFIER)
+			fprintf(f, " CONTENT_MODIFIER\n");
+		if (sm->flags & SIGMATCH_INFO_STICKY_BUFFER)
+			fprintf(f, " STICKY_BUFFER\n");
+		if (sm->flags & SIGMATCH_INFO_DEPRECATED)
+			fprintf(f, " DEPRECATED\n");
+		if (sm->flags & SIGMATCH_STRICT_PARSING)
+			fprintf(f, " STRICT_PARSING\n");
+		if (sm->Match == NULL)
+			fprintf(f, " NO_MATCH\n");
+		if (sm->Transform)
+			fprintf(f, " TRANSFORM\n");
+		fprintf(f, "\n");
+	}
+	exit(0);
 
     SCDropMainThreadCaps(suricata.userid, suricata.groupid);
 
